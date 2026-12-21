@@ -1,8 +1,12 @@
 # SkillBridge
 
-For all three developers to work with the same cloud data, follow the [shared Atlas setup](ATLAS.md). Use the **SkillBridge - Shared Atlas** task on port 5174.
+[**Open SkillBridge live**](https://skillbridge-production-0d12cc0f.up.railway.app/)
 
 A campus project recruitment app for CSC 1051. Students publish skills and find openings. Clubs review matches and invite people. Administrators verify accounts and maintain a shared vocabulary of skills.
+
+The live site runs on Railway with its own private MongoDB database. Create a student or club account to get started. An administrator must verify your account before you can apply or publish openings.
+
+For local development with MongoDB Atlas, follow the [Atlas setup guide](ATLAS.md). The **SkillBridge - Shared Atlas** task runs on port 5174 and uses a separate database.
 
 ## Run a private demo
 
