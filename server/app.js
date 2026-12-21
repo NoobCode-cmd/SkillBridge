@@ -111,12 +111,29 @@ export async function createApp(db, demo = false) {
       },
       true,
     );
+  if (
+    !demo &&
+    process.env.NODE_ENV === "production" &&
+    (process.env.RENDER === "true" || process.env.TRUST_PROXY === "1")
+  ) {
+    app.set("trust proxy", 1);
+  }
   app.use(helmet(), express.json({ limit: "32kb" }));
+  app.get("/healthz", async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    try {
+      await db.command({ ping: 1 }, { timeoutMS: 3500 });
+      res.json({ ok: true });
+    } catch {
+      res.status(503).json({ ok: false });
+    }
+  });
   app.use("/api", async (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (req.method !== "GET")
       check(req.is("application/json"), "JSON required", 415);
-    req.sid = req.headers.cookie?.split(/; */)
+    req.sid = req.headers.cookie
+      ?.split(/; */)
       .find((pair) => pair.startsWith(cookieName + "="))
       ?.slice(cookieName.length + 1);
     const session =
@@ -469,11 +486,9 @@ export async function createApp(db, demo = false) {
   app.use(express.static("dist"));
   app.use((e, req, res, next) => {
     if (e instanceof z.ZodError)
-      return res
-        .status(400)
-        .json({
-          error: e.issues[0].path.join(" ") + " · " + e.issues[0].message,
-        });
+      return res.status(400).json({
+        error: e.issues[0].path.join(" ") + " · " + e.issues[0].message,
+      });
     if (e.code === 11000)
       return res.status(409).json({ error: "This record already exists." });
     if (!e.status) console.error(e);
@@ -484,10 +499,15 @@ export async function createApp(db, demo = false) {
   return app;
 }
 export async function start(uri, demo = false) {
-  const client = await new MongoClient(uri).connect();
+  const client = await new MongoClient(uri, {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 15000,
+  }).connect();
   const app = await createApp(client.db(), demo);
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, demo ? "127.0.0.1" : "0.0.0.0", () =>
-    console.log("SkillBridge running at http://127.0.0.1:" + port),
+  app.listen(
+    port,
+    demo ? "127.0.0.1" : process.env.BIND_HOST || "0.0.0.0",
+    () => console.log("SkillBridge listening on port " + port),
   );
 }

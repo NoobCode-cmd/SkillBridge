@@ -37,7 +37,16 @@ test("Three app servers sharing one isolated MongoDB database", async (t) => {
     };
   }
   const [s, c, a] = urls.map(session);
-  const other = session(urls[1]), newbie = session(urls[0]);
+  await t.test(
+    "Hosting health check confirms database connectivity",
+    async () => {
+      const response = await fetch(new URL("/healthz", urls[0]));
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { ok: true });
+    },
+  );
+  const other = session(urls[1]),
+    newbie = session(urls[0]);
   const login = (fn, name) =>
     fn("login", "POST", {
       email: name + "@campus.test",
