@@ -71,6 +71,8 @@ MongoDB collections use string _id keys. accounts stores unique email, salted sc
 
 ## Deployment and limitations
 
+Railway automatically builds and deploys pushes to `main` in `NoobCode-cmd/SkillBridge`. Run `npm test` and `npm run build` before merging. After deployment, open the [production health check](https://skillbridge-production-0d12cc0f.up.railway.app/healthz) to verify database connectivity. A healthy response returns `{"ok":true}`. Forks need their own hosting configuration.
+
 Use a Node web service with HTTPS and a separate managed MongoDB database. Configure the server's environment variables in the host. Build with `npm ci --include=dev && npm run build`, start with `npm start`, and set NODE_ENV=production at runtime for secure cookies. Restrict database access to the host and use a dedicated database user. Test registration, verification, persistence after restart and all roles on the deployed URL. Record the real URL and test evidence in your report.
 
 This is a course-scale reference implementation. Verification is manual. There is no university SSO, password recovery or email delivery. Dashboard data reloads on actions or refresh. Before a real campus rollout, review privacy and retention rules, add pagination and transactional multi-collection writes, and arrange backups. Use fictional data for demonstrations.
