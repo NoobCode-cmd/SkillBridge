@@ -1,0 +1,36 @@
+{
+  "name": "skillbridge-campus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:local": "node server/local.js",
+    "dev:atlas": "node server/atlas.js",
+    "api": "node --env-file-if-exists=.env server/index.js",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "demo": "vite build && node server/demo.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
+    "bootstrap": "^5.3.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0",
+    "lucide-react": "^0.511.0",
+    "mongodb": "^6.16.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "mongodb-memory-server-core": "^10.2.0",
+    "prettier": "^3.5.3"
+  }
+}

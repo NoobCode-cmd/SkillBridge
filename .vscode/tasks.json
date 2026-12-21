@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SkillBridge - Shared Atlas",
+      "type": "process",
+      "command": "node",
+      "args": ["server/atlas.js"],
+      "windows": {
+        "command": "cmd.exe",
+        "args": ["/d", "/c", "Start-Local.cmd", "--atlas"]
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "SkillBridge - React + Node + MongoDB",
+      "type": "process",
+      "command": "node",
+      "args": ["server/local.js"],
+      "windows": {
+        "command": "cmd.exe",
+        "args": ["/d", "/c", "Start-Local.cmd"]
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "SkillBridge demo",
+      "type": "shell",
+      "command": "npm run demo",
+      "windows": { "command": "powershell.exe -NoProfile -File ./Start-Demo.ps1" },
+      "problemMatcher": []
+    },
+    {
+      "label": "API integration tests",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": [],
+      "group": "test"
+    }
+  ]
+}
