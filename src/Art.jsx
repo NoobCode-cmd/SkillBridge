@@ -3,8 +3,8 @@ import { Orbit, Clapperboard, Headphones } from "lucide-react";
 export function Campus() {
   return (
     <svg className="campus" viewBox="0 0 600 230" aria-hidden="true">
-      <circle cx="353" cy="137" r="101" fill="#ffcb67" />
-      <g fill="white" opacity=".9">
+      <circle className="sun" cx="353" cy="137" r="101" fill="#ffcb67" />
+      <g className="clouds" fill="white" opacity=".9">
         <path d="M68 115q3-13 23-13a23 23 0 0 1 44-3q27-3 30 16zM395 78q5-17 29-16a30 30 0 0 1 56 2q24-6 31 14zM190 65q4-10 17-9a15 15 0 0 1 28 1q13-2 16 8z" />
       </g>
       <path
@@ -80,14 +80,16 @@ export function Campus() {
         strokeDasharray="5 6"
         d="M3 165C130 161 195 22 140 43S118 123 230 42"
       />
-      <path
-        fill="#7957ea"
-        stroke="#5036a1"
-        strokeWidth="2"
-        strokeLinejoin="round"
-        d="M210 40l62-25-25 48-11-17-11 9 1-13z"
-      />
-      <path fill="white" d="M226 42l42-25-33 30-9 8z" />
+      <g className="plane">
+        <path
+          fill="#7957ea"
+          stroke="#5036a1"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          d="M210 40l62-25-25 48-11-17-11 9 1-13z"
+        />
+        <path fill="white" d="M226 42l42-25-33 30-9 8z" />
+      </g>
       <path
         fill="none"
         stroke="#453482"

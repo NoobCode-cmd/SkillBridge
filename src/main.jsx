@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
+import "./themes.css";
 import { Campus, Cover } from "./Art";
 import {
   Bookmark,
@@ -27,6 +28,11 @@ import {
   Users,
   Layers3,
   RefreshCw,
+  Palette,
+  Eye,
+  EyeOff,
+  Mail,
+  LockKeyhole,
 } from "lucide-react";
 
 const id = (x) => x._id;
@@ -109,77 +115,186 @@ function Modal({ close, title, children }) {
     </dialog>
   );
 }
+const themes = [
+  ["iris", "Iris", "#6945ef", "#e7e0ff"],
+  ["lagoon", "Lagoon", "#007e76", "#c1f3ea"],
+  ["midnight", "Midnight", "#191c38", "#b49cff"],
+];
+function applyTheme(value) {
+  const root = document.documentElement;
+  root.dataset.theme = themes.some(([id]) => id === value) ? value : "iris";
+  root.dataset.bsTheme = root.dataset.theme === "midnight" ? "dark" : "light";
+}
+try {
+  applyTheme(localStorage.getItem("skillbridge-theme"));
+} catch {
+  applyTheme("iris");
+}
+function ThemePicker() {
+  const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
+  function choose(id) {
+    applyTheme(id);
+    setTheme(id);
+    try {
+      localStorage.setItem("skillbridge-theme", id);
+    } catch {
+      // The active theme still works when browser storage is disabled.
+    }
+  }
+  return (
+    <>
+      <button
+        className="appearance"
+        type="button"
+        title="Change theme"
+        aria-label="Change theme"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <Palette />
+      </button>
+      {open && (
+        <Modal title="Choose a theme" close={() => setOpen(false)}>
+          <div className="theme-list">
+            {themes.map(([id, label, a, b]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={theme === id}
+                onClick={() => choose(id)}
+              >
+                <span
+                  style={{
+                    background: `linear-gradient(135deg,${a} 50%,${b} 50%)`,
+                  }}
+                />
+                {label}
+                {theme === id && <Check />}
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
 function Auth({ run, demo, login }) {
   const [signup, set] = useState(false);
+  const [visible, reveal] = useState(false);
   return (
-    <main className="auth">
-      <div className="hero">
-        <Brand />
-        <h1>
-          Find your next
-          <br />
-          campus project.
-        </h1>
-        <Campus />
-      </div>
-      <form
-        onSubmit={(e) =>
-          run(signup ? "register" : "login", "POST", values(e), "Welcome!")
-        }
-      >
-        <h2>{signup ? "Create account" : "Welcome back"}</h2>
-        {signup && (
-          <>
-            <label>
-              Account type
-              <select name="role" className="form-select">
-                <option value="student">Student</option>
-                <option value="club">Club representative</option>
-              </select>
-            </label>
+    <div className="welcome">
+      <main className="auth">
+        <div className="hero">
+          <div className="between">
+            <Brand />
+            <ThemePicker />
+          </div>
+          <h1>
+            Find your next
+            <br />
+            <span>campus project.</span>
+          </h1>
+          <p>Meet student teams looking for your skills.</p>
+          <Campus />
+        </div>
+        <form
+          onSubmit={(e) =>
+            run(signup ? "register" : "login", "POST", values(e), "Welcome!")
+          }
+        >
+          <div className="auth-heading" key={String(signup)}>
+            <h2>{signup ? "Create account" : "Welcome back"}</h2>
+            <p>
+              {signup
+                ? "Join as a student or represent your club."
+                : "Sign in to your SkillBridge account."}
+            </p>
+          </div>
+          {signup && (
+            <>
+              <label>
+                Account type
+                <select name="role" className="form-select">
+                  <option value="student">Student</option>
+                  <option value="club">Club representative</option>
+                </select>
+              </label>
+              <Field
+                label="Student or club name"
+                name="name"
+                minLength={2}
+                maxLength={60}
+              />
+            </>
+          )}
+          <div className="auth-field">
             <Field
-              label="Student or club name"
-              name="name"
-              minLength={2}
-              maxLength={60}
+              label="University email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              placeholder="you@university.edu"
             />
-          </>
-        )}
-        <Field label="University email" name="email" type="email" />
-        <Field
-          label="Password"
-          name="password"
-          type="password"
-          minLength={8}
-          maxLength={128}
-          placeholder="At least 8 characters"
-        />
-        <button className="primary">
-          {signup ? "Register" : "Sign in"} <ArrowRight />
-        </button>
-        <button type="button" onClick={() => set(!signup)}>
-          {signup ? "Already registered? Sign in" : "Create an account"}
-        </button>
-        {demo && (
-          <>
-            <hr />
-            Try a demo account
-            <div className="line">
-              {["student", "club", "admin"].map((r) => (
-                <button
-                  type="button"
-                  className="outline"
-                  key={r}
-                  onClick={() => login(r)}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </form>
-    </main>
+            <Mail />
+          </div>
+          <div className="auth-field">
+            <Field
+              label="Password"
+              name="password"
+              type={visible ? "text" : "password"}
+              autoComplete={signup ? "new-password" : "current-password"}
+              minLength={8}
+              maxLength={128}
+              placeholder={
+                signup ? "At least 8 characters" : "Enter your password"
+              }
+            />
+            <LockKeyhole />
+            <button
+              type="button"
+              aria-label={visible ? "Hide password" : "Show password"}
+              onClick={() => reveal(!visible)}
+            >
+              {visible ? <EyeOff /> : <Eye />}
+            </button>
+          </div>
+          <button className="primary">
+            {signup ? "Register" : "Sign in"} <ArrowRight />
+          </button>
+          <p className="auth-switch">
+            {signup ? "Already registered? " : "New to SkillBridge? "}
+            <button
+              type="button"
+              onClick={() => {
+                set(!signup);
+                reveal(false);
+              }}
+            >
+              {signup ? "Sign in" : "Create an account"}
+            </button>
+          </p>
+          {demo && (
+            <>
+              <hr />
+              Try a demo account
+              <div className="line">
+                {["student", "club", "admin"].map((r) => (
+                  <button
+                    type="button"
+                    className="outline"
+                    key={r}
+                    onClick={() => login(r)}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </form>
+      </main>
+    </div>
   );
 }
 function Profile({ u, skills, run }) {
@@ -613,6 +728,7 @@ function App() {
             })}
           </nav>
           <div className="line account">
+            <ThemePicker />
             <button
               title="Pending reviews"
               aria-label="Pending reviews"
@@ -813,8 +929,11 @@ function App() {
               )}
             </div>
             <div className="grid">
-              {list.map((p) => (
-                <article key={id(p)}>
+              {list.map((p, i) => (
+                <article
+                  key={id(p)}
+                  style={{ "--delay": Math.min(i, 5) * 55 + "ms" }}
+                >
                   <button
                     className="full"
                     aria-label={p.title}
@@ -855,8 +974,12 @@ function App() {
           </>
         ) : (
           <>
-            {rows.map((a) => (
-              <div className="rowbox" key={id(a)}>
+            {rows.map((a, i) => (
+              <div
+                className="rowbox"
+                key={id(a)}
+                style={{ "--delay": Math.min(i, 5) * 40 + "ms" }}
+              >
                 {admin ? (
                   <>
                     <div>
